@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock, prices and suppliers for your stall – StreetEats</title>
+  <meta name="theme-color" content="#c2410c">
+  <link rel="icon" href="static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/style.css">
+  <script src="static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wide bar">
+    <a class="brand" href="./#/"><img src="static/icon.svg" alt="" width="30" height="30">StreetEats</a>
+    <nav class="links" aria-label="Pages">
+      <a href="./#/" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.6-5H5.6zM5.5 9v11h13V9M9.5 20v-6h5v6"/></svg>
+<span>Home</span></a>
+      <a href="./#/prices"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l3.5-4.5 3 2.5L20 6"/></svg>
+<span>Prices</span></a>
+      <a href="./#/suppliers"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3zM14 10h4l3 3.5V17h-7M7 20a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM17 20a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z"/></svg>
+<span>Suppliers</span></a>
+    </nav>
+    <div class="who">
+      <a href="./#/login">Log in</a>
+    </div>
+  </div>
+  <div class="awning"></div>
+</header>
+<main id="main" class="wide">
+<p class="note plain">A made-up market to look around in: people, prices and orders are not real.</p><div class="hero">
+<section>
+  <h1>Know what you have, what it costs today, and who brings it</h1>
+  <p>For street food stalls and their suppliers. StreetEats shows what is running low, what it costs at the wholesale market, and which suppliers together deliver it for the least money.</p>
+  <div class="buttons">
+    <form method="post" action="./#/login"><input type="hidden" name="phone" value="0000000001"><input type="hidden" name="password" value="streeteats"><button class="button ">Look around as a stall</button></form>
+    <form method="post" action="./#/login"><input type="hidden" name="phone" value="0000000011"><input type="hidden" name="password" value="streeteats"><button class="button second">Look around as a supplier</button></form>
+  </div>
+</section>
+<section class="card">
+  <h2>Wholesale prices in Mumbai</h2>
+  <table>
+    <thead><tr><th scope="col">Goods</th><th scope="col" class="number">Usual price</th><th scope="col" class="number">Past week</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="./#/prices/1?city=9">Brinjal <span class="hindi" lang="hi">बैंगन</span>
+</a></th><td class="number">₹32.40 <span class="soft">/ kg</span></td><td class="number"><span class="moved"><span aria-hidden="true">▲</span>+8 %</span></td></tr>
+      <tr><th scope="row"><a href="./#/prices/2?city=9">Cabbage <span class="hindi" lang="hi">पत्ता गोभी</span>
+</a></th><td class="number">₹19.50 <span class="soft">/ kg</span></td><td class="number"><span class="moved"><span aria-hidden="true">▲</span>+15 %</span></td></tr>
+      <tr><th scope="row"><a href="./#/prices/3?city=9">Capsicum <span class="hindi" lang="hi">शिमला मिर्च</span>
+</a></th><td class="number">₹56.10 <span class="soft">/ kg</span></td><td class="number"><span class="moved"><span aria-hidden="true">▼</span>−3 %</span></td></tr>
+      <tr><th scope="row"><a href="./#/prices/4?city=9">Carrot <span class="hindi" lang="hi">गाजर</span>
+</a></th><td class="number">₹36.70 <span class="soft">/ kg</span></td><td class="number"><span class="moved"><span aria-hidden="true">▲</span>+1 %</span></td></tr>
+      <tr><th scope="row"><a href="./#/prices/5?city=9">Cauliflower <span class="hindi" lang="hi">फूल गोभी</span>
+</a></th><td class="number">₹26.50 <span class="soft">/ kg</span></td><td class="number"><span class="moved"><span aria-hidden="true">▼</span>−10 %</span></td></tr>
+      <tr><th scope="row"><a href="./#/prices/6?city=9">Green Chilli <span class="hindi" lang="hi">हरी मिर्च</span>
+</a></th><td class="number">₹69.20 <span class="soft">/ kg</span></td><td class="number"><span class="moved"><span aria-hidden="true">▲</span>+22 %</span></td></tr>
+      <tr><th scope="row"><a href="./#/prices/7?city=9">Green Peas <span class="hindi" lang="hi">मटर</span>
+</a></th><td class="number">₹51.40 <span class="soft">/ kg</span></td><td class="number"><span class="moved"><span aria-hidden="true">▼</span>−2 %</span></td></tr>
+      <tr><th scope="row"><a href="./#/prices/8?city=9">Lemon <span class="hindi" lang="hi">नींबू</span>
+</a></th><td class="number">₹64.90 <span class="soft">/ kg</span></td><td class="number"><span class="moved"><span aria-hidden="true">▲</span>+11 %</span></td></tr>
+    </tbody>
+  </table>
+  <p><a href="./#/prices?city=9">All prices, all cities</a></p>
+</section>
+</div>
+
+
+<div class="columns">
+  <section class="card">
+    <h2>For stalls</h2>
+    <p>Count in the evening what is left. The next day you see what is running low, how many days it lasts and what you threw away. One tap makes the shopping list.</p>
+  </section>
+  <section class="card">
+    <h2>For suppliers</h2>
+    <p>Put your goods and prices in the list, next to the wholesale price. You see whether a stall pays on time before you confirm its order.</p>
+  </section>
+  <section class="card">
+    <h2>Fair for both</h2>
+    <p>Only the two sides of a delivery can rate each other, once for each order. Prices are fixed when the order is sent.</p>
+  </section>
+</div>
+</main>
+</body>
+</html>

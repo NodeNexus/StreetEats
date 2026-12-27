@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreetEats by Vaishnav Balpande</title>
+<meta name="description" content="Stock, wholesale prices and orders for street food stalls and their suppliers. Made for phones.">
+<link rel="canonical" href="https://nodenexus.github.io/StreetEats/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="StreetEats by Vaishnav Balpande">
+<meta property="og:description" content="Stock, wholesale prices and orders for street food stalls and their suppliers. Made for phones.">
+<meta property="og:url" content="https://nodenexus.github.io/StreetEats/">
+<meta property="og:image" content="https://nodenexus.github.io/StreetEats/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..600&amp;family=Google+Sans+Code:wght@400&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top wrap">
+<a class="me" href="https://projectsbyvaish.onrender.com"><img src="favicon.svg" alt="" width="34" height="34"><span>Vaishnav Balpande</span></a>
+<nav aria-label="Main"><a class="pill" href="../NodeNexus/">All projects</a><a class="pill dark" href="https://github.com/NodeNexus/StreetEats">GitHub</a></nav>
+</header>
+<main id="main">
+<div class="hero wrap"><h1>StreetEats</h1><p class="lead">Stock, wholesale prices and orders for street food stalls and their suppliers. Made for phones.</p><div class="actions"><a class="pill dark" href="https://github.com/NodeNexus/StreetEats">See the code</a><a class="pill" href="#build">Run it yourself</a></div></div>
+<section class="wrap demo-app" id="demo" aria-label="Demo"><div class="frame-bar"><p>The whole program, running in your browser with a made-up market. Python is loaded with the first click (7 MB). What you type stays on your device.</p><a class="pill" href="app/index.html">Open full screen</a></div><iframe class="app-frame" src="app/index.html" title="StreetEats" loading="lazy"></iframe></section>
+<section class="wrap" aria-label="Pictures"><div class="shots"><figure><img src="shots/price.png" alt="The price of onions in Mumbai over 30 days, with what the stall paid, who sells them and what they cost in other cities" width="1500" height="1263" loading="lazy"><figcaption>One item: the wholesale price, what you paid yourself, and who sells it.</figcaption></figure></div></section>
+<section class="part wrap">
+<div class="side"><h2>What it does</h2></div>
+<div><ul class="lines"><li>Shows a stall what is there, how many days it lasts, and what was thrown away and what that cost.</li><li>Asks one question in the evening: what is left? The rest counts as used.</li><li>Makes the shopping list and finds the cheapest way to buy it, with delivery fees and smallest orders included.</li><li>Takes an order from sent to confirmed, arrived and paid. Goods that arrive are in the stock with one tap.</li><li>Compares every offer with the wholesale price of the city, from the open data of the Indian government.</li><li>Lets both sides rate each other, once for each delivered order.</li></ul></div>
+</section>
+<section class="wrap" style="padding-top:96px" aria-label="More pictures"><div class="shots"><figure><img src="shots/shopping.png" alt="The shopping list with the cheapest suppliers for it" width="1500" height="1250" loading="lazy"><figcaption>The shopping list, split between the suppliers that are cheapest together.</figcaption></figure><figure><img src="shots/phone.png" alt="Start page, stock and a price on a phone" width="1250" height="840" loading="lazy"><figcaption>On a phone, the pages are at the bottom, where the thumb is.</figcaption></figure></div></section>
+<section class="part wrap" id="build">
+<div class="side"><h2>Run it</h2></div>
+<div><ol class="steps"><li><div><p>Get the code:</p>
+<pre tabindex="0"><code>git clone https://github.com/NodeNexus/StreetEats.git
+cd StreetEats
+pip install -r requirements.txt
+python app.py --sample</code></pre>
+</div></li><li><div>Open <a href="http://localhost:8000">http://localhost:8000</a> and look around in a made-up market, as a stall or as a supplier.</div></li><li><div>For your own market, start it with <code>python app.py</code>. Everything is in one file, <code>data/streeteats.db</code>.</div></li></ol></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>How it works</h2></div>
+<div><div class="text"><p>Ordering each item where it is cheapest can cost more in the end, because every supplier takes a delivery fee and has a smallest order. So the program tries all combinations of suppliers in the city, up to 12 of them. If one does not reach the smallest order, goods are moved there from others that can do without them.</p>
+<p>In 3,000 small random markets where every possible plan could be compared, it found the cheapest one in 98 %.</p></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Settings</h2></div>
+<div><div class="panel"><table class="data" role="table"><thead><tr role="row"><th scope="col" role="columnheader">Setting</th><th scope="col" role="columnheader">Default</th><th scope="col" role="columnheader">What it does</th></tr></thead><tbody><tr role="row"><td role="cell"><code>DATA_GOV_IN_KEY</code></td><td role="cell"></td><td role="cell">Gets the official prices from <a href="https://www.data.gov.in/">data.gov.in</a>. A key is free.</td></tr><tr role="row"><td role="cell"><code>STREETEATS_DATA</code></td><td role="cell">data</td><td role="cell">Another folder for the database.</td></tr><tr role="row"><td role="cell"><code>STREETEATS_HTTPS</code></td><td role="cell"></td><td role="cell">With <code>1</code>, logins only travel over HTTPS.</td></tr></tbody></table></div></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Good to know</h2></div>
+<div><ul class="lines"><li>It moves no money. Suppliers only note that an order is paid.</li><li>It sends no messages. A supplier has to look at the page to see new orders.</li><li>It does not check whether a phone number belongs to the person who joins with it.</li><li>It knows 10 cities and 54 goods. More of them are one line each.</li></ul></div>
+</section>
+<section class="part wrap">
+<div class="side"><h2>Tested</h2></div>
+<div><div class="text"><p>189 tests. Many of them use the pages like a person: they read them, fill in the forms and press the buttons, from joining to the last review. The prices are tested with real rows from Pune.</p></div><pre tabindex="0"><code>pip install -r requirements-dev.txt
+python -m pytest -n auto</code></pre></div>
+</section>
+</main>
+<footer class="end wrap">
+<a class="next" href="../MyAainaa/"><span>Next project</span><b>Vastra</b></a>
+<p class="base"><a href="https://projectsbyvaish.onrender.com">Portfolio</a><a href="../NodeNexus/">All projects</a><a href="https://github.com/NodeNexus">GitHub</a></p>
+</footer>
+<script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('shot');</script>
+
+</body>
+</html>
