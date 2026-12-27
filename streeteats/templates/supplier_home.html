@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import order_row, step, stars, moved_list %}
+{% block title %}Home{% endblock %}
+{% block main %}
+<h1>{{ g.me.name }}</h1>
+{% if not goods %}
+<section class="card start">
+  <h2>Start with what you sell</h2>
+  <p>Put your goods and prices in the list. Stalls in {{ g.me.city_name }} find you as soon as the first price is there.</p>
+  <a class="button" href="{{ url_for('pages.offers_page') }}">Fill my list</a>
+</section>
+{% endif %}
+<dl class="figures">
+  <div><dt>Delivered in 30 days</dt><dd>{{ figures.month|round|rupees }}</dd></div>
+  <div><dt>Not paid yet</dt><dd>{{ figures.owed|round|rupees }}</dd></div>
+  <div><dt>Your rating</dt><dd>{{ stars(figures.rating) }}</dd></div>
+</dl>
+<section class="card">
+  <h2>{{ 'New orders' if new else 'No new orders' }}</h2>
+  {% if new %}
+  <ul class="rows">
+    {% for order in new %}
+    {% call order_row(order, state=false) %}{{ step(order, 'confirm', 'Confirm') }}{{ step(order, 'decline', 'Decline', 'second') }}{% endcall %}
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% if next %}
+<section class="card">
+  <h2>To deliver</h2>
+  <ul class="rows">{% for order in next %}{{ order_row(order, state=false) }}{% endfor %}</ul>
+</section>
+{% endif %}
+{% if unpaid %}
+<section class="card">
+  <h2>Not paid yet</h2>
+  <ul class="rows">
+    {% for order in unpaid %}
+    {% call order_row(order, state=false) %}{{ step(order, 'paid', 'It is paid', 'second') }}{% endcall %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{{ moved_list(moved, g.me.city_name) }}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge, step, stars, name %}
+{% block title %}Order {{ order.id }}{% endblock %}
+{% block main %}
+{% set stall = g.me.role == 'stall' %}
+<p class="path"><a href="{{ url_for('pages.orders') }}">Orders</a></p>
+<h1>Order {{ order.id }} {{ 'from' if not stall else 'at' }} {{ other.name }}</h1>
+<ol class="steps">
+  <li class="done">sent <span class="soft">{{ order.day|day }}</span></li>
+  {% if order.state in ('cancelled', 'declined') %}
+  <li class="done">{{ STATES[order.state] }}</li>
+  {% else %}
+  <li{% if order.state != 'pending' %} class="done"{% endif %}>confirmed</li>
+  <li{% if order.delivered %} class="done"{% endif %}>arrived{% if order.delivered %} <span class="soft">{{ order.delivered|day }}</span>{% endif %}</li>
+  <li{% if order.paid %} class="done"{% endif %}>paid{% if order.paid %} <span class="soft">{{ order.paid|day }}</span>{% endif %}</li>
+  {% endif %}
+</ol>
+{% if order.state in ('pending', 'confirmed') or (not stall and order.state == 'delivered' and not order.paid) %}
+<div class="buttons">
+  {% if stall %}
+  {{ step(order, 'arrived', 'It has arrived') }}
+  {{ step(order, 'cancel', 'Cancel the order', 'second') }}
+  {% elif order.state == 'pending' %}
+  {{ step(order, 'confirm', 'Confirm') }}{{ step(order, 'decline', 'Decline', 'second') }}
+  {% elif order.state == 'confirmed' %}
+  {{ step(order, 'decline', 'I cannot deliver it', 'second') }}
+  {% else %}
+  {{ step(order, 'paid', 'It is paid') }}
+  {% endif %}
+</div>
+{% endif %}
+
+<section class="card">
+  <h2>Goods</h2>
+  <table>
+    <thead><tr><th scope="col">Goods</th><th scope="col" class="number">Amount</th><th scope="col" class="number">Price</th><th scope="col" class="number">Sum</th></tr></thead>
+    <tbody>
+      {% for line in order.lines %}
+      <tr><th scope="row">{{ name(line) }}</th><td class="number">{{ line.amount|amount(line.unit) }}</td><td class="number">{{ line.price|rupees }}</td><td class="number">{{ (line.amount * line.price)|rupees }}</td></tr>
+      {% endfor %}
+      <tr><th scope="row">Delivery</th><td></td><td></td><td class="number">{{ order.fee|rupees }}</td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row">Together</th><td></td><td></td><td class="number"><b>{{ order.total|rupees }}</b></td></tr></tfoot>
+  </table>
+  {% if order.note %}<p><b>Message:</b> {{ order.note }}</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ other.name }}</h2>
+  <p>{{ other.area }}{{ ', ' if other.area }}{{ other.city_name }}, phone <a href="tel:+91{{ other.phone }}">{{ other.phone[:5] }} {{ other.phone[5:] }}</a>
+    {%- if other.phone[0] in '6789' %}, <a href="https://wa.me/91{{ other.phone }}?text={{ ('StreetEats, order %d: '|format(order.id))|urlencode }}">WhatsApp</a>{% endif %}</p>
+  {% if customer %}
+  <p>{% if customer.delivered %}{{ customer.paid }} of {{ customer.delivered }} deliveries paid{% if customer.days is not none %}, {{ 'on the same day' if customer.days < 0.5 else 'after about one day' if customer.days < 1.5 else 'after about %d days'|format(customer.days|round|int) }}{% endif %}. {{ stars(customer.rating) }}{% else %}This is the first order of this stall.{% endif %}</p>
+  {% endif %}
+</section>
+
+{% if order.state == 'delivered' %}
+<div class="columns two">
+  <form method="post" action="{{ url_for('pages.order_step', number=order.id, action='review') }}" class="card">
+    <h2>{{ 'Your review' if mine else 'How was it?' }}</h2>
+    <fieldset class="choice">
+      <legend>Stars</legend>
+      {% for n in range(1, 6) %}<label><input type="radio" name="stars" value="{{ n }}" required{{ ' checked' if mine and mine.stars == n }}><span>{{ n }} <span class="star" aria-hidden="true">★</span></span></label>{% endfor %}
+    </fieldset>
+    <label><span>What others should know <span class="soft">(if you like)</span></span><textarea name="text" rows="3" maxlength="500">{{ mine.text if mine else '' }}</textarea></label>
+    <button class="button {{ 'second' if mine }}">{{ 'Change it' if mine else 'Send' }}</button>
+  </form>
+  {% if theirs %}
+  <section class="card">
+    <h2>What {{ other.name }} says about you</h2>
+    <p><span class="star" aria-hidden="true">★</span> {{ theirs.stars }}<span class="hidden"> stars</span></p>
+    {% if theirs.text %}<p>{{ theirs.text }}</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

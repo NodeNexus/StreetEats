@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import stars, city_choice %}
+{% block title %}Suppliers{% endblock %}
+{% block main %}
+<h1>Suppliers{{ ' in ' ~ city.name if city }}</h1>
+<form class="filter">
+  {{ city_choice(cities, city, all=true) }}
+  <label>Goods
+    <select name="category" data-submit>
+      <option value="">Everything</option>
+      {% for one in CATEGORIES %}<option{{ ' selected' if one == category }}>{{ one }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="button second">Show</button>
+</form>
+{% if suppliers %}
+<ul class="cards">
+  {% for one in suppliers %}
+  <li class="card">
+    <h2><a href="{{ url_for('pages.supplier', number=one.id) }}">{{ one.name }}</a></h2>
+    <p>{{ stars(one.rating) }} <span class="soft">{{ one.area }}{{ ', ' if one.area }}{{ one.city_name }}</span></p>
+    <p>{{ one.goods[:7]|join(', ') if one.goods else 'Nothing in the list yet' }}{% if one.goods|length > 7 %} and {{ one.goods|length - 7 }} more{% endif %}</p>
+    <p class="soft">From {{ one.min_order|rupees }}, delivery {{ one.fee|rupees if one.fee else 'free' }}, in about {{ one.hours }} {{ 'hour' if one.hours == 1 else 'hours' }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>There is no supplier for this yet. Do you know one? They can <a href="{{ url_for('accounts.join', role='supplier') }}">join here</a>.</p>
+{% endif %}
+{% endblock %}

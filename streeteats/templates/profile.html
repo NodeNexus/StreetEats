@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import fields with context %}
+{% block title %}Profile{% endblock %}
+{% block main %}
+<h1>Profile</h1>
+<div class="columns two">
+  <form method="post" class="card">
+    <h2>What others see</h2>
+    {{ fields(g.me, cities, g.me.role) }}
+    <button class="button">Save</button>
+  </form>
+  <form method="post" class="card">
+    <h2>New password</h2>
+    <input type="hidden" name="what" value="password">
+    <input type="hidden" name="phone" autocomplete="username" value="{{ g.me.phone }}">
+    <label>Old password<input name="old" type="password" required autocomplete="current-password"></label>
+    <label><span>New password <span class="soft">(at least {{ SHORTEST }} characters)</span></span><input name="new" type="password" required minlength="{{ SHORTEST }}" autocomplete="new-password"></label>
+    <button class="button second">Change</button>
+    <p class="soft">All your other devices are logged out then.</p>
+  </form>
+</div>
+{% endblock %}

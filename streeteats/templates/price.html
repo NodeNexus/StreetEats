@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name, city_choice %}
+{% block title %}{{ item.name }} in {{ city.name }}{% endblock %}
+{% block main %}
+<p class="path"><a href="{{ url_for('pages.prices', city=city.id) }}">Prices in {{ city.name }}</a></p>
+<h1>{{ name(item) }}</h1>
+<form class="filter">
+  {{ city_choice(cities, city) }}
+  <label>Time
+    <select name="days" data-submit><option value="30"{{ ' selected' if days == 30 }}>30 days</option><option value="90"{{ ' selected' if days == 90 }}>90 days</option></select>
+  </label>
+  <button class="button second">Show</button>
+</form>
+
+{% if pictures[0] %}
+<section class="card">
+  <h2>Price for one {{ item.unit }} in {{ city.name }}</h2>
+  <ul class="legend">
+    <li><svg viewBox="0 0 24 12" aria-hidden="true"><rect class="band" y="1" width="24" height="10"/><path class="price" d="M0,6H24"/></svg>Wholesale: usual price, with lowest and highest</li>
+    {% if paid %}<li><svg viewBox="0 0 12 12" aria-hidden="true"><circle class="paid" cx="6" cy="6" r="4.5"/></svg>What you paid</li>{% endif %}
+  </ul>
+  {% for picture in pictures %}
+  <div class="chart {{ 'wide-only' if loop.first else 'phone-only' }}">
+    <svg viewBox="0 0 {{ picture.width }} {{ picture.height }}" role="img" tabindex="0" data-points="{{ picture.points|tojson|forceescape }}" aria-label="{{ item.name }} in {{ city.name }}, {{ days }} days. {% if series %}Now {{ series[-1].usual|rupees }}, lowest {{ series|map(attribute='usual')|min|rupees }}, highest {{ series|map(attribute='usual')|max|rupees }}.{% endif %} All numbers are in the table below.">
+      {% for mark in picture.marks %}<line class="grid" x1="{{ picture.left }}" x2="{{ picture.right }}" y1="{{ mark.y }}" y2="{{ mark.y }}"/><text x="{{ picture.left - 8 }}" y="{{ mark.y + 4 }}" text-anchor="end">{{ mark.text }}</text>{% endfor %}
+      {% for one in picture.days %}<text x="{{ one.x }}" y="{{ picture.height - 6 }}" text-anchor="{{ 'end' if one.x > picture.right - 14 else 'start' if one.x < picture.left + 14 else 'middle' }}">{{ one.text }}</text>{% endfor %}
+      <path class="band" d="{{ picture.band }}"/>
+      <path class="price" d="{{ picture.line }}"/>
+      {% for one in picture.paid %}<circle class="paid" cx="{{ one.x }}" cy="{{ one.y }}" r="5"/>{% endfor %}
+      {% if picture.last %}<circle class="last" cx="{{ picture.last.x }}" cy="{{ picture.last.y }}" r="4"/>{% endif %}
+      <g class="cursor" visibility="hidden"><line y1="{{ picture.top }}" y2="{{ picture.bottom }}"/><circle r="5"/></g>
+    </svg>
+    <div class="tip" hidden></div>
+  </div>
+  {% endfor %}
+  <details>
+    <summary>All numbers</summary>
+    <table>
+      <thead><tr><th scope="col">Day</th><th scope="col" class="number">Usual</th><th scope="col" class="number">From – to</th></tr></thead>
+      <tbody>{% for row in series|reverse %}<tr><td>{{ row.day|day }}{{ ' (told by people)' if row.source == 'people' }}</td><td class="number">{{ row.usual|rupees }}</td><td class="number">{{ row.low|rupees }} – {{ row.high|rupees }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</section>
+{% else %}
+<p>There is no price for {{ item.name }} in {{ city.name }} from the last {{ days }} days.</p>
+{% endif %}
+
+{% if g.me and g.me.city == city.id and not today_known %}
+<form method="post" class="card">
+  <h2>Were you at the market today?</h2>
+  <label>What did one {{ item.unit }} cost?<span class="with-unit"><input name="price" inputmode="decimal" autocomplete="off" required><span>₹ / {{ item.unit }}</span></span></label>
+  <button class="button second">Tell the others in {{ city.name }}</button>
+</form>
+{% endif %}
+
+<div class="columns two">
+  <section class="card">
+    <h2>Who sells it in {{ city.name }}</h2>
+    {% if sellers %}
+    <ul class="rows">
+      {% for one in sellers %}
+      <li class="row"><a class="grow" href="{{ url_for('pages.supplier', number=one.id) }}"><b>{{ one.name }}</b><span class="line">{{ one.area }}{{ ', ' if one.area }}from {{ one.min_order|rupees }}, delivery {{ one.fee|rupees if one.fee else 'free' }}</span></a><b class="sum">{{ one.price|rupees }}</b></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Nobody yet.</p>
+    {% endif %}
+  </section>
+  {% if everywhere|length > 1 %}
+  <section class="card">
+    <h2>Other cities</h2>
+    <table class="bars">
+      <thead class="hidden"><tr><th scope="col">City</th><th scope="col">Bar</th><th scope="col">Usual price</th></tr></thead>
+      <tbody>
+        {% for row in everywhere %}
+        <tr{% if row.city == city.id %} class="here"{% endif %}><th scope="row">{{ row.name }}</th><td><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ (100 * row.usual / most)|round(1) }}" height="10"/></svg></td><td class="number">{{ row.usual|rupees }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

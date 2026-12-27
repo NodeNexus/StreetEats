@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Log in{% endblock %}
+{% block main %}
+<form method="post" class="card narrow">
+  <h1>Log in</h1>
+  <input type="hidden" name="then" value="{{ then }}">
+  <label>Phone number<input name="phone" type="tel" required autocomplete="username" value="{{ request.form.get('phone', '') }}"></label>
+  <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="button">Log in</button>
+  <p>New here? <a href="{{ url_for('accounts.join', role='stall') }}">I have a stall</a> or <a href="{{ url_for('accounts.join', role='supplier') }}">I am a supplier</a></p>
+</form>
+{% endblock %}

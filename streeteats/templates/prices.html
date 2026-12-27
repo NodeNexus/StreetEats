@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name, moved, city_choice %}
+{% block title %}Prices in {{ city.name }}{% endblock %}
+{% block main %}
+<h1>Wholesale prices in {{ city.name }}</h1>
+<form class="filter">
+  {{ city_choice(cities, city) }}
+  <button class="button second">Show</button>
+</form>
+{% if groups %}
+<p>What most of the goods were sold for at the wholesale market{% if newest %}, last on {{ newest|day }}{% endif %}. Suppliers add their work and the way to you.</p>
+<div class="card">
+  <table class="prices">
+    <thead><tr><th scope="col">Goods</th><th scope="col" class="number">Usual price</th><th scope="col" class="number more">From – to</th><th scope="col" class="number">Past week</th><th scope="col" class="more">Cheapest city</th></tr></thead>
+    {% for category, rows in groups %}
+    <tbody>
+      <tr class="group"><th colspan="5" scope="rowgroup">{{ category }}</th></tr>
+      {% for row in rows %}
+      <tr>
+        <th scope="row"><a href="{{ url_for('pages.price', item=row.id, city=city.id) }}">{{ name(row) }}</a>{% if row.old or row.source == 'people' %}<span class="line">{{ 'from ' ~ row.day|day if row.old }}{{ ', ' if row.old and row.source == 'people' }}{{ 'told by people' if row.source == 'people' }}</span>{% endif %}</th>
+        <td class="number"><b>{{ row.usual|rupees }}</b> <span class="soft">/ {{ row.unit }}</span></td>
+        <td class="number more">{{ row.low|rupees }} – {{ row.high|rupees }}</td>
+        <td class="number">{{ moved(row.change) }}</td>
+        <td class="more">{% if row.cheapest %}{{ row.cheapest.name }}, {{ row.cheapest.usual|rupees }}{% else %}<span class="soft">–</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<p>There are no prices for {{ city.name }} yet.</p>
+{% endif %}
+{% if g.me and config.MARKET_KEY %}
+<form method="post" action="{{ url_for('pages.update') }}"><button class="button second">Get the official prices for {{ g.me.city_name }}</button></form>
+{% endif %}
+{% if missing %}
+<form class="filter">
+  <label>You were at the market? Tell others what it cost
+    <select name="item">{% for item in missing %}<option value="{{ item.id }}">{{ item.name }} {{ item.hindi }}</option>{% endfor %}</select>
+  </label>
+  <button class="button second">Next</button>
+</form>
+{% endif %}
+{% if not config.MADE_UP %}
+<p class="soft">Official prices: Ministry of Agriculture and Farmers Welfare, <a href="https://www.data.gov.in/resource/variety-wise-daily-market-prices-data-commodity">data.gov.in</a>.</p>
+{% endif %}
+{% endblock %}

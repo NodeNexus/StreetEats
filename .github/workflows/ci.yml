@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Linux, newest Python", system: ubuntu-24.04, python: "3.14" }
+          - { name: "Linux, oldest versions", system: ubuntu-24.04, python: "3.10", oldest: "Flask==3.0.0 Werkzeug==3.0.0 waitress==3.0.0" }
+          - { name: "Windows", system: windows-2025, python: "3.13" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt ${{ matrix.oldest }}
+      - run: python -m pytest -q -n auto
+      - name: Start it like people do
+        shell: bash
+        run: |
+          python app.py --sample --port 8123 &
+          for attempt in $(seq 30); do curl --silent --fail http://localhost:8123/ --output page.html && break; sleep 1; done
+          grep --quiet "Wholesale prices in Mumbai" page.html
+          curl --silent --fail http://localhost:8123/static/style.css | grep --quiet awning

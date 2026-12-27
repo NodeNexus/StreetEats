@@ -1,0 +1,52 @@
+{% from '_macros.html' import icon %}
+{% set me = g.get('me') %}
+{% if me and me.role == 'stall' %}
+  {% set links = [('home', 'Home'), ('stock', 'Stock'), ('shopping', 'Shopping'), ('prices', 'Prices'), ('orders', 'Orders'), ('suppliers', 'Suppliers')] %}
+{% elif me %}
+  {% set links = [('home', 'Home'), ('orders', 'Orders'), ('offers', 'My offers'), ('prices', 'Prices'), ('suppliers', 'Suppliers')] %}
+{% else %}
+  {% set links = [('home', 'Home'), ('prices', 'Prices'), ('suppliers', 'Suppliers')] %}
+{% endif %}
+{% set places = {'home': 'pages.home', 'stock': 'pages.stock_page', 'shopping': 'pages.shopping', 'prices': 'pages.prices', 'orders': 'pages.orders', 'suppliers': 'pages.suppliers', 'offers': 'pages.offers_page'} %}
+{% set here = {'pages.home': 'home', 'pages.stock_page': 'stock', 'pages.evening': 'stock', 'pages.shopping': 'shopping', 'pages.prices': 'prices', 'pages.price': 'prices', 'pages.orders': 'orders', 'pages.order_page': 'orders', 'pages.suppliers': 'suppliers', 'pages.supplier': 'suppliers', 'pages.offers_page': 'offers'}.get(request.endpoint) %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} – StreetEats</title>
+  <meta name="theme-color" content="#c2410c">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wide bar">
+    <a class="brand" href="{{ url_for('pages.home') }}"><img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="30" height="30">StreetEats</a>
+    <nav class="links" aria-label="Pages">
+      {% for key, label in links %}
+      <a href="{{ url_for(places[key]) }}"{{ ' aria-current="page"'|safe if key == here }}>{{ icon(key) }}<span>{{ label }}</span></a>
+      {% endfor %}
+    </nav>
+    <div class="who">
+      {% if me %}
+      <a href="{{ url_for('accounts.profile') }}">{{ me.name }}</a>
+      <form method="post" action="{{ url_for('accounts.logout') }}"><button class="link">Log out</button></form>
+      {% else %}
+      <a href="{{ url_for('accounts.login') }}">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="awning"></div>
+</header>
+<main id="main" class="wide">
+  {% if config.MADE_UP %}<p class="note plain">A made-up market to look around in: people, prices and orders are not real.</p>{% endif %}
+  {% for kind, message in get_flashed_messages(with_categories=true) %}
+  <p class="note {{ kind }}" role="{{ 'alert' if kind == 'bad' else 'status' }}">{{ message }}</p>
+  {% endfor %}
+  {% block main %}{% endblock %}
+</main>
+</body>
+</html>
