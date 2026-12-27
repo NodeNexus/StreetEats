@@ -85,7 +85,7 @@ pip install -r requirements-dev.txt
 python -m pytest -n auto
 ```
 
-188 tests. Many of them use the pages like a person: they read them, fill in the forms and press the buttons, from joining to the last review. The prices are tested with real rows from Pune.
+189 tests. Many of them use the pages like a person: they read them, fill in the forms and press the buttons, from joining to the last review. The prices are tested with real rows from Pune.
 
 ## What it does not do
 

@@ -42,6 +42,7 @@ def create_app(data: str | Path | None = None, made_up: bool = False, **settings
     app.jinja_env.trim_blocks = app.jinja_env.lstrip_blocks = True
     app.jinja_env.filters.update(rupees=text.rupees, amount=text.amount, change=text.change, day=lambda value: text.day(value, db.today()))
     app.jinja_env.globals.update(CATEGORIES=CATEGORIES, STATES=pages.STATES, SHORTEST=accounts.SHORTEST, sample=sample)
+    app.teardown_appcontext(db.close)
     if made_up:
         with app.app_context():
             sample.fill(db.get(), db.today())
@@ -49,7 +50,6 @@ def create_app(data: str | Path | None = None, made_up: bool = False, **settings
     app.before_request(only_own_forms)  # comes before everything that reads the database
     app.register_blueprint(accounts.bp)
     app.register_blueprint(pages.bp)
-    app.teardown_appcontext(db.close)
     app.after_request(add_headers)
     app.register_error_handler(text.Problem, tell)
     app.register_error_handler(HTTPException, failed)

@@ -1,5 +1,6 @@
 """The sample, the first start, and the commands."""
 import os
+import sqlite3
 import stat
 import sys
 from datetime import datetime, timezone
@@ -65,6 +66,16 @@ def test_a_new_catalogue_reaches_an_old_database(tmp_path, monkeypatch):
     assert connection.execute("SELECT id, market FROM item WHERE name = 'Onion'").fetchone()[:] == (9, "Onion|Onion Red")
     assert connection.execute("SELECT COUNT(*) FROM item").fetchone()[0] == 55
     connection.close()
+
+
+def test_the_sample_leaves_nothing_open(tmp_path, monkeypatch):
+    opened, connect = [], db.connect
+    monkeypatch.setattr(db, "connect", lambda *args: opened.append(connect(*args)) or opened[-1])
+    create_app(tmp_path, made_up=True)
+    assert opened
+    for connection in opened:
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            connection.execute("SELECT 1")
 
 
 def test_the_day_in_india(tmp_path, monkeypatch):
