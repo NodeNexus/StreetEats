@@ -6,7 +6,7 @@ let path = '/', worker = null, asked = null, again = null, ready = false;
 
 function say(text, retry) {
   note.hidden = !text;
-  note.className = text && !retry ? 'busy' : '';
+  note.className = text && !retry && !ready ? 'busy' : '';
   note.textContent = text;
   if (retry) note.append(Object.assign(document.createElement('button'), { textContent: 'Try again', onclick: retry }));
 }
@@ -17,6 +17,7 @@ function wake() {
   worker = new Worker('python.js', { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.ready) ready = true;
+    else if (data.percent) note.style.setProperty('--done', `${data.percent}%`);
     else if (data.failed) stop(data.failed);
     else asked?.done(data);
   };

@@ -10,10 +10,8 @@
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
   iframe.next { visibility: hidden; }
   #note { position: fixed; z-index: 1; inset: 0; margin: auto; width: min(330px, calc(100% - 40px)); height: fit-content; box-sizing: border-box; padding: 20px 22px; background: #1f1a17; color: #fff; border-radius: 14px; font: 16px/1.5 system-ui, sans-serif; box-shadow: 0 8px 40px rgb(80 40 10 / .35); }
-  #note.busy::after { content: ''; display: block; height: 4px; margin-top: 14px; border-radius: 2px; background: linear-gradient(90deg, #fdba74 40%, #5b4a40 0) 0 0 / 250% 100%; animation: on 1.6s linear infinite; }
+  #note.busy::after { content: ''; display: block; height: 4px; margin-top: 14px; border-radius: 2px; background: linear-gradient(90deg, #fdba74 var(--done, 1%), #5b4a40 0); }
   #note button { display: block; margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 9px; background: #fff; color: #1f1a17; font: inherit; font-weight: 600; cursor: pointer; }
-  @keyframes on { from { background-position: 166% 0; } to { background-position: 0 0; } }
-  @media (prefers-reduced-motion: reduce) { #note.busy::after { animation: none; } }
 </style>
 </head>
 <body>

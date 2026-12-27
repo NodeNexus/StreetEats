@@ -1,5 +1,7 @@
 // Runs StreetEats itself: its Python code, Flask and SQLite, in a worker, so that the page stays quick meanwhile.
 const PLACES = ['https://cdn.jsdelivr.net/npm/pyodide@314.0.8/', 'https://unpkg.com/pyodide@314.0.8/'];
+const PROGRAM = 'program-242a43581e.tar.xz', MIRROR = 'https://cdn.jsdelivr.net/gh/NodeNexus/StreetEats@gh-pages/app/';
+const BYTES = 14193794; // of everything that is loaded, unpacked
 
 const START = `
 import hashlib, re, sys
@@ -28,21 +30,44 @@ def answer(method, path, fields, came_from):
 answer
 `;
 
-async function get(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return response.arrayBuffer();
+// Tells the page how much has arrived. Python loads its own files with the same function.
+const load = self.fetch.bind(self);
+let arrived = 0, told = 0;
+self.fetch = async (...request) => {
+  const response = await load(...request);
+  const count = new TransformStream({ transform(piece, out) {
+    arrived += piece.byteLength;
+    const percent = Math.min(99, Math.floor(100 * arrived / BYTES));
+    if (percent > told) postMessage({ percent: told = percent });
+    out.enqueue(piece);
+  } });
+  return new Response(response.body?.pipeThrough(count), response);
+};
+
+/** Asks for the same file at several addresses, each one a little later than the one before. The first answer counts. */
+async function first(urls, pause) {
+  const over = new AbortController();
+  try {
+    return await Promise.any(urls.map(async (url, i) => {
+      await new Promise((done) => setTimeout(done, i * pause));
+      const response = await fetch(url, { signal: over.signal });
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return { url, content: await response.arrayBuffer() };
+    }));
+  } finally {
+    over.abort();
+  }
 }
 
-/** Both places have the same Python. The one that is quicker with a small file gets the job, the other one steps in if it fails. */
+/** Both places have the same Python. The one that is quicker with the first file gets the job, the other one steps in if it fails. */
 async function anyPython() {
-  const load = async (indexURL) => (await import(`${indexURL}pyodide.mjs`)).loadPyodide({ indexURL });
-  const first = await Promise.any(PLACES.map((place) => get(`${place}pyodide-lock.json`).then(() => place)));
-  return load(first).catch(() => load(PLACES.find((place) => place !== first)));
+  const from = async (indexURL) => (await import(`${indexURL}pyodide.mjs`)).loadPyodide({ indexURL });
+  const { url } = await first(PLACES.map((place) => `${place}pyodide.asm.mjs`), 0);
+  return from(PLACES.find((place) => url.startsWith(place))).catch(() => from(PLACES.find((place) => !url.startsWith(place))));
 }
 
 async function start() {
-  const [python, program] = await Promise.all([anyPython(), get('program.tar.xz')]);
+  const [python, { content: program }] = await Promise.all([anyPython(), first([PROGRAM, MIRROR + PROGRAM], 2000)]);
   python.unpackArchive(program, 'xztar', { extractDir: '/program' });
   const answer = python.runPython(START);
   postMessage({ ready: true });
