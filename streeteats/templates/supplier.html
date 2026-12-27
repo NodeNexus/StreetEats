@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name, stars %}
+{% block title %}{{ supplier.name }}{% endblock %}
+{% block main %}
+{% set can_order = g.me and g.me.role == 'stall' and offers %}
+<p class="path"><a href="{{ url_for('pages.suppliers', city=supplier.city) }}">Suppliers in {{ supplier.city_name }}</a></p>
+<h1>{{ supplier.name }}</h1>
+<p>{{ stars(supplier.rating) }} <span class="soft">{{ supplier.area }}{{ ', ' if supplier.area }}{{ supplier.city_name }}, here since {{ supplier.since|day }}</span></p>
+{% if supplier.about %}<p>{{ supplier.about }}</p>{% endif %}
+<dl class="figures">
+  <div><dt>Smallest order</dt><dd>{{ supplier.min_order|rupees if supplier.min_order else 'none' }}</dd></div>
+  <div><dt>Delivery</dt><dd>{{ supplier.fee|rupees if supplier.fee else 'free' }}</dd></div>
+  <div><dt>Takes about</dt><dd>{{ supplier.hours }} {{ 'hour' if supplier.hours == 1 else 'hours' }}</dd></div>
+</dl>
+{% if offers %}
+<form method="post" class="card"{% if can_order %} data-order data-fee="{{ supplier.fee }}" data-smallest="{{ supplier.min_order }}"{% endif %}>
+  <h2>Offers</h2>
+  <table class="prices">
+    <thead><tr><th scope="col">Goods</th><th scope="col" class="number">Price</th><th scope="col" class="number more">Wholesale</th>{% if can_order %}<th scope="col" class="number">Amount</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for row in offers %}
+      <tr>
+        <th scope="row">{% if can_order %}<label for="amount-{{ row.id }}">{{ name(row) }}</label>{% else %}{{ name(row) }}{% endif %}</th>
+        <td class="number"><b>{{ row.price|rupees }}</b> <span class="soft">/ {{ row.unit }}</span></td>
+        <td class="number more">{% if row.usual %}{{ row.usual|rupees }} <span class="soft">({{ row.above|change }})</span>{% else %}<span class="soft">–</span>{% endif %}</td>
+        {% if can_order %}<td class="number"><input type="hidden" name="price-{{ row.id }}" value="{{ row.price }}"><span class="with-unit short"><input id="amount-{{ row.id }}" name="amount-{{ row.id }}" inputmode="decimal" autocomplete="off" data-price="{{ row.price }}" value="{{ typed.get('amount-%d'|format(row.id), '') }}"><span>{{ row.unit }}</span></span></td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_order %}
+  <label><span>Message <span class="soft">(if you like)</span></span><input name="note" maxlength="300" autocomplete="off" value="{{ request.form.get('note', '') }}"></label>
+  <p class="total" aria-live="polite" hidden></p>
+  <button class="button">Send the order</button>
+  {% elif not g.me %}
+  <p><a href="{{ url_for('accounts.login', then=request.path) }}">Log in as a stall</a> to order.</p>
+  {% endif %}
+</form>
+{% else %}
+<p>There is nothing in the list yet.</p>
+{% endif %}
+{% if reviews %}
+<section class="card">
+  <h2>Reviews</h2>
+  <table class="bars">
+    <thead class="hidden"><tr><th scope="col">Stars</th><th scope="col">Bar</th><th scope="col">Reviews</th></tr></thead>
+    <tbody>
+      {% for n, count in stars_of.items() %}
+      <tr><th scope="row">{{ n }} <span class="star" aria-hidden="true">★</span><span class="hidden"> stars</span></th><td><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ (100 * count / reviews|length)|round(1) }}" height="10"/></svg></td><td class="number">{{ count }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <ul class="rows">
+    {% for one in reviews if one.text %}
+    <li class="review"><b>{{ one.name }}</b> <span class="soft"><span class="star" aria-hidden="true">★</span> {{ one.stars }}<span class="hidden"> stars</span>, {{ one.day|day }}</span><p>{{ one.text }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

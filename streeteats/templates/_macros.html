@@ -1,0 +1,89 @@
+{% macro icon(name) %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="
+{%- if name == 'home' %}M4 9h16l-1.6-5H5.6zM5.5 9v11h13V9M9.5 20v-6h5v6
+{%- elif name == 'stock' %}M4 9h16v11H4zM4 13h16M8 9V5h8v4M10 17h4
+{%- elif name == 'shopping' %}M3 5h2.2l2.3 10.5h10L20 8H6M9 20h.01M16.5 20h.01
+{%- elif name == 'prices' %}M4 4v16h16M8 15l3.5-4.5 3 2.5L20 6
+{%- elif name == 'orders' %}M6 4h12v16l-3-2-3 2-3-2-3 2zM9 9h6M9 13h6
+{%- elif name == 'suppliers' %}M3 6h11v11H3zM14 10h4l3 3.5V17h-7M7 20a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM17 20a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z
+{%- elif name == 'offers' %}M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01
+{%- endif %}"/></svg>
+{% endmacro %}
+
+{% macro name(item) %}
+{{ item.name }} <span class="hindi" lang="hi">{{ item.hindi }}</span>
+{% endmacro %}
+
+{% macro stars(rating) %}
+{% if rating %}
+<span class="stars"><span class="star" aria-hidden="true">★</span> <b>{{ '%.1f'|format(rating.stars) }}</b><span class="hidden"> of 5 stars</span> <span class="soft">({{ rating.count }})</span></span>
+{% else %}
+<span class="soft">no reviews yet</span>
+{% endif %}
+{% endmacro %}
+
+{% macro moved(percent) %}
+{% if percent is none %}<span class="soft">–</span>{% else %}<span class="moved"><span aria-hidden="true">{{ '▲' if percent > 0 else '▼' if percent < 0 else '' }}</span>{{ percent|change }}</span>{% endif %}
+{% endmacro %}
+
+{% macro badge(state) %}
+<span class="badge {{ state }}">{{ STATES[state] }}</span>
+{% endmacro %}
+
+{% macro order_row(order, state=true, extra='') %}
+<li class="row">
+  <a class="grow" href="{{ url_for('pages.order_page', number=order.id) }}">
+    <b>{{ order.other }}</b> <span class="soft date">{{ order.delivered|day if order.delivered else order.day|day }}</span>
+    <span class="line">{{ order.goods|join(', ') }}</span>
+    {% if extra %}<span class="line">{{ extra }}</span>{% endif %}
+  </a>
+  <b class="sum">{{ order.total|rupees }}</b>
+  {% if state %}{{ badge(order.state) }}{% endif %}
+  {% if caller %}<div class="do">{{ caller() }}</div>{% endif %}
+</li>
+{% endmacro %}
+
+{% macro step(order, action, label, kind='') %}
+<form method="post" action="{{ url_for('pages.order_step', number=order.id, action=action) }}"><button class="button {{ kind }}">{{ label }}</button></form>
+{% endmacro %}
+
+{% macro moved_list(rows, city) %}
+{% if rows %}
+<section class="card">
+  <h2>Prices that moved in {{ city }}</h2>
+  <ul class="rows">
+    {% for row in rows %}
+    <li class="row"><a class="grow" href="{{ url_for('pages.price', item=row.id) }}"><b>{{ name(row) }}</b><span class="line">{{ row.usual|rupees }} for one {{ row.unit }}, a week ago {{ row.before|rupees }}</span></a>{{ moved(row.change) }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro city_choice(cities, city, all=false) %}
+<label>City
+  <select name="city" data-submit>
+    {% if all %}<option value="all"{{ ' selected' if not city }}>All cities</option>{% endif %}
+    {% for one in cities %}<option value="{{ one.id }}"{{ ' selected' if city and one.id == city.id }}>{{ one.name }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro fields(me, cities, role) %}
+<label>Name of the {{ 'stall' if role == 'stall' else 'business' }}<input name="name" required minlength="2" maxlength="60" value="{{ request.form.get('name', me.name if me else '') }}" autocomplete="organization"></label>
+<label>City
+  <select name="city" required>
+    <option value="">Please choose</option>
+    {% for city in cities %}<option value="{{ city.id }}"{{ ' selected' if request.form.get('city', me.city if me else 0)|int == city.id }}>{{ city.name }}</option>{% endfor %}
+  </select>
+</label>
+<label>Area or market<input name="area" maxlength="60" value="{{ request.form.get('area', me.area if me else '') }}"></label>
+{% if role == 'supplier' %}
+<div class="fields">
+  <label>Smallest order in ₹<input name="min_order" inputmode="decimal" value="{{ request.form.get('min_order', '%g'|format(me.min_order) if me else '0') }}"></label>
+  <label>Delivery fee in ₹<input name="fee" inputmode="decimal" value="{{ request.form.get('fee', '%g'|format(me.fee) if me else '0') }}"></label>
+  <label>Hours until delivery<input name="hours" inputmode="numeric" value="{{ request.form.get('hours', me.hours if me else '24') }}"></label>
+</div>
+{% endif %}
+<label><span>About you <span class="soft">(everybody can read this)</span></span><textarea name="about" rows="3" maxlength="400">{{ request.form.get('about', me.about if me else '') }}</textarea></label>
+{% endmacro %}

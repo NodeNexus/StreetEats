@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name %}
+{% block title %}Shopping{% endblock %}
+{% block main %}
+<h1>Shopping</h1>
+<form class="card" action="{{ url_for('pages.shopping') }}">
+  {% if needs %}
+  <h2>What you need</h2>
+  <ul class="rows">
+    {% for item, wanted in needs.items() %}
+    {% set row = rows.get(item) %}
+    <li class="row">
+      <label class="grow" for="amount-{{ item }}"><b>{{ name(known[item]) }}</b>{% if row %}<span class="line">{{ row.amount|amount(row.unit) }} there{% if row.coming %}, {{ row.coming|amount(row.unit) }} on the way{% endif %}</span>{% endif %}</label>
+      <span class="with-unit short"><input id="amount-{{ item }}" name="amount-{{ item }}" inputmode="decimal" autocomplete="off" value="{{ '%g'|format(wanted) }}"><span>{{ known[item].unit }}</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>{{ 'The list is empty.' if typed else 'Nothing is running low.' }} You can still add something.</p>
+  {% endif %}
+  <label>Add something
+    <select name="add">
+      <option value="">–</option>
+      {% for item in known.values() if item.id not in needs %}<option value="{{ item.id }}">{{ item.name }} {{ item.hindi }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="button second">Calculate again</button>
+</form>
+
+{% if plan.parts %}
+<h2>The cheapest way: {{ plan.total|rupees }} from {{ 'one supplier' if plan.parts|length == 1 else '%d suppliers'|format(plan.parts|length) }}</h2>
+{% if plan.alone and plan.parts|length > 1 and plan.alone.total > plan.total %}
+<p>Deliveries included. Everything from {{ plan.alone.supplier.name }} would cost {{ plan.alone.total|rupees }}, which is {{ (plan.alone.total - plan.total)|rupees }} more.</p>
+{% else %}
+<p>Deliveries included.</p>
+{% endif %}
+{% for part in plan.parts %}
+<section class="card">
+  <h3><a href="{{ url_for('pages.supplier', number=part.supplier.id) }}">{{ part.supplier.name }}</a> <span class="soft">{{ part.supplier.area }}, in about {{ part.supplier.hours }} {{ 'hour' if part.supplier.hours == 1 else 'hours' }}</span></h3>
+  <table>
+    <thead><tr><th scope="col">Goods</th><th scope="col" class="number">Amount</th><th scope="col" class="number">Price</th><th scope="col" class="number">Sum</th></tr></thead>
+    <tbody>
+      {% for item, (wanted, price) in part.lines.items() %}
+      <tr><th scope="row">{{ known[item].name }}</th><td class="number">{{ wanted|amount(known[item].unit) }}</td><td class="number">{{ price|rupees }}</td><td class="number">{{ (wanted * price)|rupees }}</td></tr>
+      {% endfor %}
+      <tr><th scope="row">Delivery</th><td></td><td></td><td class="number">{{ part.supplier.fee|rupees }}</td></tr>
+    </tbody>
+  </table>
+  {% if part.missing %}
+  <p class="note bad">{{ part.supplier.name }} delivers from {{ part.supplier.min_order|rupees }}, so {{ part.missing|rupees }} are missing. Take more of something, or buy this at the market.</p>
+  {% else %}
+  <form method="post">
+    <input type="hidden" name="supplier" value="{{ part.supplier.id }}">
+    {% for item, (wanted, price) in part.lines.items() %}
+    <input type="hidden" name="amount-{{ item }}" value="{{ wanted }}"><input type="hidden" name="price-{{ item }}" value="{{ price }}">
+    {% endfor %}
+    {% for item, wanted in needs.items() if item not in part.lines %}<input type="hidden" name="rest-{{ item }}" value="{{ wanted }}">{% endfor %}
+    <label><span>Message <span class="soft">(if you like)</span></span><input name="note" maxlength="300" autocomplete="off"></label>
+    <button class="button">Order for {{ part.total|rupees }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% if plan.nobody %}
+<p class="note plain">No supplier in {{ g.me.city_name }} sells {% for item in plan.nobody %}{{ known[item].name }}{{ ', ' if not loop.last }}{% endfor %}. You have to buy this at the market. Note it as “Bought” in your stock.</p>
+{% endif %}
+{% endblock %}

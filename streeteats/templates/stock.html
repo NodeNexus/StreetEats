@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name %}
+{% block title %}Stock{% endblock %}
+{% macro number_field(label, field, unit, value='', needed=true) %}
+<label>{{ label }}<span class="with-unit"><input name="{{ field }}" inputmode="decimal" autocomplete="off" value="{{ value }}"{{ ' required' if needed }}><span>{{ unit }}</span></span></label>
+{% endmacro %}
+{% block main %}
+<div class="head">
+  <h1>Stock</h1>
+  {% if rows %}<a class="button" href="{{ url_for('pages.evening') }}">Evening count</a>{% endif %}
+</div>
+{% if rows %}
+<ul class="stock">
+  {% for row in rows %}
+  <li id="item-{{ row.id }}" class="card">
+    <details>
+      <summary>
+        <span class="what"><b>{{ name(row) }}</b>
+          <span class="line">{% if row.lasts is none %}{{ 'not used yet' if row.amount else 'nothing left' }}{% elif row.amount == 0 %}nothing left{% else %}lasts {{ 'less than a day' if row.lasts < 1 else 'about one day' if row.lasts < 2 else 'about %d days'|format(row.lasts) }}{% endif %}{% if row.coming %}, {{ row.coming|amount(row.unit) }} on the way{% endif %}</span></span>
+        <span class="have"><b>{{ row.amount|amount(row.unit) }}</b>{% if row.state != 'fine' %} <span class="badge {{ row.state }}">{{ row.state }}</span>{% endif %}</span>
+        <svg class="level {{ row.state }}" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+          <rect class="all" width="100" height="4"/><rect class="now" width="{{ [100, 100 * row.amount / ([row.full, row.amount, 0.001]|max)]|min|round(1) }}" height="4"/><rect class="warn" x="{{ ([99, 100 * row.low / ([row.full, row.amount, 0.001]|max)]|min)|round(1) }}" width="0.8" height="4"/>
+        </svg>
+      </summary>
+      <form method="post" action="{{ url_for('pages.stock_change', item=row.id) }}" class="fields">
+        {{ number_field('Amount', 'amount', row.unit) }}
+        {{ number_field('Price, if you bought it', 'price', '₹ / ' ~ row.unit, needed=false) }}
+        <div class="buttons">
+          <button class="button" name="what" value="used">Used</button>
+          <button class="button second" name="what" value="wasted">Thrown away</button>
+          <button class="button second" name="what" value="bought">Bought</button>
+          <button class="button second" name="what" value="counted">This is what I have</button>
+        </div>
+      </form>
+      <form method="post" action="{{ url_for('pages.stock_change', item=row.id) }}" class="fields">
+        {{ number_field('Warn me at', 'low', row.unit, '%g'|format(row.low)) }}
+        {{ number_field('Fill up to', 'full', row.unit, '%g'|format(row.full)) }}
+        <div class="buttons">
+          <button class="button second" name="what" value="keep">Save</button>
+          <button class="link" name="what" value="drop" formnovalidate>Take it off my list</button>
+        </div>
+      </form>
+      <p><a href="{{ url_for('pages.price', item=row.id) }}">Price of {{ row.name }}</a>{% if row.lost %}. Thrown away in two weeks: {{ row.wasted|amount(row.unit) }}, about {{ row.lost|round|rupees }}{% endif %}</p>
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+{% if lost %}<p>Thrown away in two weeks, all together: about <b>{{ lost|round|rupees }}</b>.</p>{% endif %}
+{% else %}
+<p>Your list is empty. Add the goods you use most, five or six are enough to start.</p>
+{% endif %}
+
+{% if others %}
+<section class="card">
+  <h2>Add something</h2>
+  <form method="post" action="{{ url_for('pages.stock_add') }}">
+    <label>Goods
+      <select name="item" required>
+        <option value="">Please choose</option>
+        {% for category, group in others|groupby('category', default='')|sort(attribute='1.0.id') %}
+        <optgroup label="{{ category }}">
+          {% for item in group %}<option value="{{ item.id }}">{{ item.name }} {{ item.hindi }} ({{ item.unit }})</option>{% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="fields">
+      <label>There now<input name="amount" inputmode="decimal" autocomplete="off" value="0" required></label>
+      <label>Warn me at<input name="low" inputmode="decimal" autocomplete="off" required></label>
+      <label>Fill up to<input name="full" inputmode="decimal" autocomplete="off" required></label>
+    </div>
+    <button class="button">Add</button>
+  </form>
+</section>
+{% endif %}
+
+{% if history %}
+<section class="card">
+  <h2>Last changes</h2>
+  <table>
+    <thead><tr><th scope="col">Day</th><th scope="col">Goods</th><th scope="col">What</th><th scope="col" class="number">Change</th></tr></thead>
+    <tbody>
+      {% for row in history %}
+      <tr><td>{{ row.day|day }}</td><td>{{ row.name }}</td><td>{{ {'wasted': 'thrown away'}.get(row.reason, row.reason) }}</td><td class="number">{{ '+' if row.change > 0 else '−' }}{{ row.change|abs|amount(row.unit) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import fields with context %}
+{% block title %}Join{% endblock %}
+{% block main %}
+<form method="post" class="card narrow">
+  <h1>{{ 'Join with your stall' if role == 'stall' else 'Join as a supplier' }}</h1>
+  <p>Not right? <a href="{{ url_for('accounts.join', role='supplier' if role == 'stall' else 'stall') }}">{{ 'I am a supplier' if role == 'stall' else 'I have a stall' }}</a></p>
+  <input type="hidden" name="role" value="{{ role }}">
+  {{ fields(none, cities, role) }}
+  <label><span>Phone number <span class="soft">(only people you trade with see it)</span></span><input name="phone" type="tel" required autocomplete="username" value="{{ request.form.get('phone', '') }}"></label>
+  <label><span>Password <span class="soft">(at least {{ SHORTEST }} characters)</span></span><input name="password" type="password" required minlength="{{ SHORTEST }}" autocomplete="new-password"></label>
+  <button class="button">Join</button>
+</form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name %}
+{% block title %}My offers{% endblock %}
+{% block main %}
+<h1>My offers</h1>
+<p>Type a price for everything you sell. An empty field means that you do not sell it. Orders that are already sent keep their prices.</p>
+<form method="post" class="card">
+  {% for category, group in items|groupby('category')|sort(attribute='1.0.id') %}
+  <h2 class="group">{{ category }}</h2>
+  <ul class="offers">
+    {% for item in group %}
+    {% set field = 'price-%d'|format(item.id) %}
+    {% set market = usual.get(item.id) %}
+    <li class="row">
+      <label class="grow" for="{{ field }}"><b>{{ name(item) }}</b>{% if market %}<span class="line">wholesale {{ market|rupees }}{% if item.id in mine %}, you {{ percent(market, mine[item.id])|change }}{% endif %}</span>{% endif %}</label>
+      <span class="with-unit short"><input id="{{ field }}" name="{{ field }}" inputmode="decimal" autocomplete="off" value="{{ typed.get(field, '%g'|format(mine[item.id]) if item.id in mine else '') }}"><span>₹ / {{ item.unit }}</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+  <div class="stay"><button class="button">Save my prices</button></div>
+</form>
+{% endblock %}

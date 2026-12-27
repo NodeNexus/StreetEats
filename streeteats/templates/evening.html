@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name %}
+{% block title %}Evening count{% endblock %}
+{% block main %}
+<h1>Evening count</h1>
+{% if rows %}
+<p>Type what is left of each item. What is missing was used today. Leave a field empty if nothing has changed.</p>
+<form method="post" class="card">
+  <ul class="rows">
+    {% for row in rows %}
+    <li class="row">
+      <label class="grow" for="left-{{ row.id }}"><b>{{ name(row) }}</b><span class="line">before {{ row.amount|amount(row.unit) }}</span></label>
+      <span class="with-unit short"><input id="left-{{ row.id }}" name="left-{{ row.id }}" inputmode="decimal" autocomplete="off"><span>{{ row.unit }}</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+  <button class="button">Save</button>
+</form>
+<p>Something was thrown away? Note it in the <a href="{{ url_for('pages.stock_page') }}">stock list</a> before you count, then you see later what it cost you.</p>
+{% else %}
+<p>There is nothing to count. <a href="{{ url_for('pages.stock_page') }}">To the stock list</a></p>
+{% endif %}
+{% endblock %}

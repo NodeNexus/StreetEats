@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name, moved %}
+{% block title %}Stock, prices and suppliers for your stall{% endblock %}
+{% block main %}
+<div class="hero">
+<section>
+  <h1>Know what you have, what it costs today, and who brings it</h1>
+  <p>For street food stalls and their suppliers. StreetEats shows what is running low, what it costs at the wholesale market, and which suppliers together deliver it for the least money.</p>
+  <div class="buttons">
+    {% if config.MADE_UP %}
+    {% for number, label, kind in [('0000000001', 'Look around as a stall', ''), ('0000000011', 'Look around as a supplier', 'second')] %}
+    <form method="post" action="{{ url_for('accounts.login') }}"><input type="hidden" name="phone" value="{{ number }}"><input type="hidden" name="password" value="{{ sample.PASSWORD }}"><button class="button {{ kind }}">{{ label }}</button></form>
+    {% endfor %}
+    {% else %}
+    <a class="button" href="{{ url_for('accounts.join', role='stall') }}">I have a stall</a>
+    <a class="button second" href="{{ url_for('accounts.join', role='supplier') }}">I am a supplier</a>
+    {% endif %}
+  </div>
+</section>
+{% if prices %}
+<section class="card">
+  <h2>Wholesale prices in {{ city.name }}</h2>
+  <table>
+    <thead><tr><th scope="col">Goods</th><th scope="col" class="number">Usual price</th><th scope="col" class="number">Past week</th></tr></thead>
+    <tbody>
+      {% for row in prices %}
+      <tr><th scope="row"><a href="{{ url_for('pages.price', item=row.id, city=city.id) }}">{{ name(row) }}</a></th><td class="number">{{ row.usual|rupees }} <span class="soft">/ {{ row.unit }}</span></td><td class="number">{{ moved(row.change) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="{{ url_for('pages.prices', city=city.id) }}">All prices, all cities</a></p>
+</section>
+{% endif %}
+</div>
+
+
+<div class="columns">
+  <section class="card">
+    <h2>For stalls</h2>
+    <p>Count in the evening what is left. The next day you see what is running low, how many days it lasts and what you threw away. One tap makes the shopping list.</p>
+  </section>
+  <section class="card">
+    <h2>For suppliers</h2>
+    <p>Put your goods and prices in the list, next to the wholesale price. You see whether a stall pays on time before you confirm its order.</p>
+  </section>
+  <section class="card">
+    <h2>Fair for both</h2>
+    <p>Only the two sides of a delivery can rate each other, once for each order. Prices are fixed when the order is sent.</p>
+  </section>
+</div>
+{% endblock %}

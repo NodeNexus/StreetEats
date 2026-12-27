@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import name, order_row, step, moved_list %}
+{% block title %}Home{% endblock %}
+{% block main %}
+<h1>{{ g.me.name }}</h1>
+{% if not rows %}
+<section class="card start">
+  <h2>Start with what you have</h2>
+  <p>Put the goods of your stall in the list and say from which amount on you want a warning. Then this page tells you every day what to buy.</p>
+  <a class="button" href="{{ url_for('pages.stock_page') }}">Fill my list</a>
+</section>
+{% else %}
+<dl class="figures">
+  <div><dt>Goods at your stall</dt><dd>{{ figures.value|round|rupees }}</dd></div>
+  <div><dt>Delivered in 30 days</dt><dd>{{ figures.month|round|rupees }}</dd></div>
+  <div><dt>Still to pay</dt><dd>{{ figures.owed|round|rupees }}</dd></div>
+</dl>
+<section class="card">
+  <h2>{{ 'Running low' if low else 'Nothing is running low' }}</h2>
+  {% if low %}
+  <ul class="rows">
+    {% for row in low %}
+    <li class="row">
+      <a class="grow" href="{{ url_for('pages.stock_page', _anchor='item-%d'|format(row.id)) }}"><b>{{ name(row) }}</b>
+        <span class="line">{{ row.amount|amount(row.unit) if row.amount else 'nothing' }} left{% if row.amount and row.lasts is not none %}, {{ 'less than a day' if row.lasts < 1 else 'about %d days'|format(row.lasts) if row.lasts >= 2 else 'about one day' }}{% endif %}{% if row.coming %}, {{ row.coming|amount(row.unit) }} on the way{% endif %}</span></a>
+      <span class="badge {{ row.state }}">{{ 'empty' if row.state == 'empty' else 'low' }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <div class="buttons">
+    <a class="button" href="{{ url_for('pages.shopping') }}">Make a shopping list</a>
+    <a class="button second" href="{{ url_for('pages.evening') }}">Evening count</a>
+  </div>
+</section>
+{% endif %}
+{% if open %}
+<section class="card">
+  <h2>On the way</h2>
+  <ul class="rows">
+    {% for order in open %}
+    {% call order_row(order) %}{{ step(order, 'arrived', 'It has arrived', 'second') }}{% endcall %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if unpaid %}
+<section class="card">
+  <h2>Still to pay</h2>
+  <ul class="rows">{% for order in unpaid %}{{ order_row(order, state=false) }}{% endfor %}</ul>
+</section>
+{% endif %}
+{{ moved_list(moved, g.me.city_name) }}
+{% endblock %}

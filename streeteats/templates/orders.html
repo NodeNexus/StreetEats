@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import order_row %}
+{% block title %}Orders{% endblock %}
+{% block main %}
+<h1>Orders</h1>
+{% if open %}
+<section class="card">
+  <h2>Open</h2>
+  <ul class="rows">{% for order in open %}{{ order_row(order) }}{% endfor %}</ul>
+</section>
+{% endif %}
+{% if closed %}
+<section class="card">
+  <h2>Finished</h2>
+  <ul class="rows">
+    {% for order in closed %}
+    {{ order_row(order, extra=('Paid' if order.paid else 'Not paid yet') ~ ('' if order.reviewed else ', you have not rated it') if order.state == 'delivered' else '') }}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if not open and not closed %}
+<p>{% if g.me.role == 'stall' %}You have not ordered anything yet. <a href="{{ url_for('pages.shopping') }}">Make a shopping list</a> or look at the <a href="{{ url_for('pages.suppliers') }}">suppliers in {{ g.me.city_name }}</a>.{% else %}Nobody has ordered anything yet. The more you have in <a href="{{ url_for('pages.offers_page') }}">your list</a>, the easier you are found.{% endif %}</p>
+{% endif %}
+{% endblock %}
